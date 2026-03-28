@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>猜硬幣遊戲</title>
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #f2c94c, #f6d365);
+      color: #3b2500;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      background: rgba(53, 42, 0, 0.28);
+      border: 1px solid rgba(255, 223, 93, 0.65);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(95, 69, 5, 0.45);
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 2rem;
+    }
+
+    .coin-choice {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 16px 0;
+    }
+
+    .coin-choice button,
+    .reset-btn {
+      border: 2px solid #f8d64e;
+      background: rgba(255, 235, 145, 0.3);
+      color: #3b2500;
+      padding: 12px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+
+    .coin-choice button:hover,
+    .reset-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 242, 181, 0.45);
+    }
+
+    .coin-choice button:active,
+    .reset-btn:active {
+      transform: translateY(0);
+      background: rgba(255, 239, 153, 0.55);
+    }
+
+    .status {
+      min-height: 40px;
+      margin: 12px 0;
+      font-size: 1.1rem;
+      letter-spacing: 0.03em;
+    }
+
+    .score {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .score span {
+      display: block;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>猜硬幣</h1>
+    <p>請選擇<strong>正面</strong>或<strong>反面</strong>，看你能不能連贏 3 次！</p>
+
+    <div class="coin-choice">
+      <button id="headsBtn">正面</button>
+      <button id="tailsBtn">反面</button>
+    </div>
+
+    <div class="status" id="status">請開始出招。</div>
+
+    <div class="score">
+      <span>勝：<strong id="winCount">0</strong></span>
+      <span>敗：<strong id="loseCount">0</strong></span>
+      <span>連勝：<strong id="streakCount">0</strong></span>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">重新開始</button>
+  </div>
+
+  <script>
+    const headsBtn = document.getElementById('headsBtn');
+    const tailsBtn = document.getElementById('tailsBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const statusEl = document.getElementById('status');
+    const winCountEl = document.getElementById('winCount');
+    const loseCountEl = document.getElementById('loseCount');
+    const streakCountEl = document.getElementById('streakCount');
+
+    let wins = 0;
+    let losses = 0;
+    let streak = 0;
+    let rounds = 0;
+    const MAX_ROUNDS = 20;
+
+    function flipCoin() {
+      return Math.random() < 0.5 ? 'heads' : 'tails';
+    }
+
+    function updateUI(pick, result, coin) {
+      const pickText = pick === 'heads' ? '正面' : '反面';
+      const coinText = coin === 'heads' ? '正面' : '反面';
+      const resultText = result === 'win' ? '你猜對了！' : '你猜錯了。';
+      statusEl.textContent = `你選 ${pickText}，結果 ${coinText}，${resultText}`;
+
+      winCountEl.textContent = wins;
+      loseCountEl.textContent = losses;
+      streakCountEl.textContent = streak;
+
+      if (streak >= 3) {
+        statusEl.textContent += ' 恭喜你連勝 3 次！';
+      }
+
+      if (rounds >= MAX_ROUNDS) {
+        statusEl.textContent += ' 遊戲結束（20 回合）。';
+        headsBtn.disabled = true;
+        tailsBtn.disabled = true;
+      }
+    }
+
+    function play(pick) {
+      if (rounds >= MAX_ROUNDS) return;
+      const coin = flipCoin();
+      rounds++;
+
+      if (pick === coin) {
+        wins++;
+        streak++;
+        updateUI(pick, 'win', coin);
+      } else {
+        losses++;
+        streak = 0;
+        updateUI(pick, 'lose', coin);
+      }
+    }
+
+    headsBtn.addEventListener('click', () => play('heads'));
+    tailsBtn.addEventListener('click', () => play('tails'));
+
+    resetBtn.addEventListener('click', () => {
+      wins = 0;
+      losses = 0;
+      streak = 0;
+      rounds = 0;
+      headsBtn.disabled = false;
+      tailsBtn.disabled = false;
+      statusEl.textContent = '請開始出招。';
+      winCountEl.textContent = '0';
+      loseCountEl.textContent = '0';
+      streakCountEl.textContent = '0';
+    });
+  </script>
+</body>
+</html>
